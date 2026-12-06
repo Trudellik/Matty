@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { buildAnimalGrid, gridDims, LEVELS } from './animalEngine'
+import { buildAnimalGrid, LEVELS } from './animalEngine'
 
 export function useAnimalGame({ saveBestTime, getExistingScore }) {
   const [level,          setLevel]         = useState(null)
@@ -10,7 +10,6 @@ export function useAnimalGame({ saveBestTime, getExistingScore }) {
   const [elapsed,        setElapsed]       = useState(0)
   const [completed,      setCompleted]     = useState(false)
   const [isNewBest,      setIsNewBest]     = useState(false)
-  const [dims,           setDims]          = useState({ cols: 3, rows: 4 })
 
   const elapsedRef       = useRef(0)
   const frozenRef        = useRef(false)
@@ -101,7 +100,6 @@ export function useAnimalGame({ saveBestTime, getExistingScore }) {
 
     const cfg     = LEVELS[lvl]
     const newGrid = buildAnimalGrid(cfg.pairs, resolvedTypes)
-    const d       = gridDims(newGrid.length)
 
     gridRef.current    = newGrid
     elapsedRef.current = 0
@@ -109,7 +107,6 @@ export function useAnimalGame({ saveBestTime, getExistingScore }) {
     setSelectedTypes(resolvedTypes)
     setLevel(lvl)
     setGrid(newGrid)
-    setDims(d)
     setSelected([])
     setWrongGroup(null)
     setElapsed(0)
@@ -133,7 +130,7 @@ export function useAnimalGame({ saveBestTime, getExistingScore }) {
   function stopGame()  { frozenRef.current = false; selectedRef.current = []; setLevel(null) }
 
   return {
-    level, selectedTypes, grid, selected, wrongGroup, elapsed, completed, isNewBest, dims,
+    level, selectedTypes, grid, selected, wrongGroup, elapsed, completed, isNewBest,
     selectLevel, playAgain, stopGame, selectCell,
   }
 }

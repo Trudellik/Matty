@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { LEVELS, generateQuestion } from './sequenceEngine'
 import { useGameLogger } from '../../hooks/useGameLogger'
+import { useQuestionTimer } from '../../hooks/useQuestionTimer'
 
 const ENDURANCE_SECS = 3 * 60
 
@@ -15,6 +16,7 @@ export function useSequenceGame({ saveScore, getExistingScore, gameMode = 'lives
   const [feedback,    setFeedback]    = useState(null)
   const [isNewBest,   setIsNewBest]   = useState(false)
   const [crackingIdx, setCrackingIdx] = useState(null)
+  const [questionKey, setQuestionKey] = useState(0)
   const [gameSecsLeft, setGameSecsLeft] = useState(ENDURANCE_SECS)
 
   const livesRef    = useRef(3)
@@ -31,6 +33,7 @@ export function useSequenceGame({ saveScore, getExistingScore, gameMode = 'lives
   const nextQuestion = useCallback(() => {
     if (!levelRef.current) return
     const q = generateQuestion(levelRef.current)
+    setQuestionKey(k => k + 1)
     frozenRef.current = false
     setQuestion(q)
     setFeedback(null)
@@ -80,6 +83,20 @@ export function useSequenceGame({ saveScore, getExistingScore, gameMode = 'lives
     }
   }, [feedback, question, nextQuestion, loseLife, log])
 
+  // Per-question timer (lives mode only) — running out costs a life
+  const timePerQ = LEVELS[level]?.timePerQ ?? 20
+  const timeLeft = useQuestionTimer({
+    active:   gameMode === 'lives' && gameState === 'playing' && !!question && !feedback,
+    duration: timePerQ,
+    resetKey: questionKey,
+    onTimeout: () => {
+    frozenRef.current = true
+      setFeedback({ type: 'timeout' })
+      log('timeout', { correct: question?.answer })
+      setTimeout(() => loseLife(), 900)
+    },
+  })
+
   // Keyboard 1-4
   useEffect(() => {
     if (gameState !== 'playing' || feedback) return
@@ -123,6 +140,7 @@ export function useSequenceGame({ saveScore, getExistingScore, gameMode = 'lives
     setGameState('playing')
     log('start', { level: lvl, maxLives: cfg.MAX_LIVES })
     const q = generateQuestion(lvl)
+    setQuestionKey(k => k + 1)
     setQuestion(q)
     setFeedback(null)
   }, [log])
@@ -138,6 +156,7 @@ export function useSequenceGame({ saveScore, getExistingScore, gameMode = 'lives
     feedback, isNewBest, crackingIdx,
     gameMinsLeft: `${mm}:${ss}`,
     maxLives: gameMode === 'endurance' ? 0 : maxLives,
+    questionKey, timePerQ, timeLeft,
     handleSelect, startGame, playAgain, selectLevel,
   }
 }

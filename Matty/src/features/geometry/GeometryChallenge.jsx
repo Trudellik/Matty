@@ -153,7 +153,7 @@ export default function GeometryChallenge() {
 
   const {
     level, gameState, lives, maxLives, score, question,
-    feedback, isNewBest, crackingIdx, gameMinsLeft,
+    feedback, isNewBest, crackingIdx, gameMinsLeft, questionKey, timePerQ, timeLeft,
     handleSelect, startGame, playAgain, selectLevel,
   } = game
 
@@ -214,6 +214,9 @@ export default function GeometryChallenge() {
           ? `${t(LEVELS[level].labelKey)}  ⏱ ${gameMinsLeft}`
           : level ? t(LEVELS[level].labelKey) : ''
       }
+      timerKey={gameMode === 'lives' ? questionKey : undefined}
+      timerDuration={gameMode === 'lives' ? timePerQ : undefined}
+      timerDanger={gameMode === 'lives' && timeLeft <= 5}
     >
 
       <div className="geo-arena">

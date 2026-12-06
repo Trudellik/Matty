@@ -11,6 +11,7 @@ import whiteGif    from '../../assets/colors/gifs/white.gif'
 import yellowGif   from '../../assets/colors/gifs/yellow.gif'
 import goldGif     from '../../assets/colors/gifs/gold.gif'
 import silverGif   from '../../assets/colors/gifs/silver.gif'
+import { CARD_LEVEL_PAIRS } from '../../utils/cardGrid'
 
 export const COLOR_CARDS = [
   { id: 'red',       gif: redGif,      color: '#e92929' },
@@ -30,11 +31,11 @@ export const COLOR_CARDS = [
 
 export const ALL_BG_COLORS = COLOR_CARDS.map(c => c.color)
 
-// LEVELS store pairs count; grid dimensions are computed at build time
+// LEVELS store pairs count; grid dimensions follow the frame orientation (utils/cardGrid)
 export const LEVELS = {
-  easy:   { pairs: 4,  labelKey: 'cm_level_easy',   descKey: 'cm_level_easy_desc'   },
-  medium: { pairs: 6,  labelKey: 'cm_level_medium', descKey: 'cm_level_medium_desc' },
-  hard:   { pairs: 8,  labelKey: 'cm_level_hard',   descKey: 'cm_level_hard_desc'   },
+  easy:   { pairs: CARD_LEVEL_PAIRS.easy,   labelKey: 'cm_level_easy',   descKey: 'cm_level_easy_desc' },
+  medium: { pairs: CARD_LEVEL_PAIRS.medium, labelKey: 'cm_level_medium', descKey: 'cm_level_medium_desc' },
+  hard:   { pairs: CARD_LEVEL_PAIRS.hard,   labelKey: 'cm_level_hard',   descKey: 'cm_level_hard_desc' },
 }
 
 function shuffle(arr) {
@@ -44,16 +45,6 @@ function shuffle(arr) {
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
-}
-
-/** Returns { cols, rows } for a given cell count, preferring wider layouts */
-export function gridDims(count) {
-  // Try to keep rows >= cols and reasonably square
-  for (let cols = Math.ceil(Math.sqrt(count)); cols <= count; cols++) {
-    if (count % cols === 0) return { cols, rows: count / cols }
-  }
-  // Fallback: one row
-  return { cols: count, rows: 1 }
 }
 
 /**

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { generateFractions, biggestId, getDifficultyConfig, GAME_CONFIG } from './fractionEngine'
+import { useQuestionTimer } from '../../hooks/useQuestionTimer'
 
-const { MAX_LIVES, CORRECT_TO_LEVEL } = GAME_CONFIG
+const { MAX_LIVES, CORRECT_TO_LEVEL, TIME_PER_PICK } = GAME_CONFIG
 const ENDURANCE_SECS = 3 * 60
 
 export function useFractionGame({ saveScore, getExistingScore, gameMode = 'lives' }) {
@@ -15,6 +16,7 @@ export function useFractionGame({ saveScore, getExistingScore, gameMode = 'lives
   const [isNewBest,    setIsNewBest]    = useState(false)
   const [crackingIdx,  setCrackingIdx]  = useState(null)
   const [gameSecsLeft, setGameSecsLeft] = useState(ENDURANCE_SECS)
+  const [questionKey,  setQuestionKey]  = useState(0)
 
   const frozenRef    = useRef(false)
   const livesRef     = useRef(MAX_LIVES)
@@ -54,6 +56,7 @@ export function useFractionGame({ saveScore, getExistingScore, gameMode = 'lives
     fractionsRef.current = fracs
     remainingRef.current = fracs
     frozenRef.current    = false
+    setQuestionKey(k => k + 1)
     setFractions(fracs)
     setRemaining(fracs)
     setFeedback(null)
@@ -88,30 +91,47 @@ export function useFractionGame({ saveScore, getExistingScore, gameMode = 'lives
         }
       }, 400)
     } else {
-      frozenRef.current = true
-
-      if (gameModeRef.current === 'endurance') {
-        setFeedback({ type: 'wrong', selectedId: id, correctId: correct })
-        setTimeout(() => loadQuestion(), 1300)
-        return
-      }
-
-      const newLives = livesRef.current - 1
-      livesRef.current = newLives
-      setCrackingIdx(newLives)
-      setTimeout(() => setCrackingIdx(null), 900)
-      setLives(newLives)
-      setFeedback({ type: 'wrong', selectedId: id, correctId: correct })
-
-      setTimeout(() => {
-        if (newLives <= 0) {
-          endGame()
-        } else {
-          loadQuestion()
-        }
-      }, newLives <= 0 ? 1800 : 1300)
+      miss(id, correct)
     }
   }
+
+  // Wrong pick (selectedId) or timeout (selectedId = null): show the right answer, lose a life
+  function miss(selectedId, correctId) {
+    frozenRef.current = true
+
+    if (gameModeRef.current === 'endurance') {
+      setFeedback({ type: 'wrong', selectedId, correctId })
+      setTimeout(() => loadQuestion(), 1300)
+      return
+    }
+
+    const newLives = livesRef.current - 1
+    livesRef.current = newLives
+    setCrackingIdx(newLives)
+    setTimeout(() => setCrackingIdx(null), 900)
+    setLives(newLives)
+    setFeedback({ type: 'wrong', selectedId, correctId })
+
+    setTimeout(() => {
+      if (newLives <= 0) {
+        endGame()
+      } else {
+        loadQuestion()
+      }
+    }, newLives <= 0 ? 1800 : 1300)
+  }
+
+  // Per-question timer (lives mode only): time scales with the number of picks needed
+  const timePerQ = Math.max(1, fractions.length - 1) * TIME_PER_PICK
+  const timeLeft = useQuestionTimer({
+    active:   gameMode === 'lives' && gameState === 'playing' && fractions.length > 0 && !feedback,
+    duration: timePerQ,
+    resetKey: questionKey,
+    onTimeout: () => {
+      if (frozenRef.current || !remainingRef.current.length) return
+      miss(null, biggestId(remainingRef.current))
+    },
+  })
 
   const keyHandlerRef = useRef(null)
   keyHandlerRef.current = (e) => {
@@ -177,6 +197,7 @@ export function useFractionGame({ saveScore, getExistingScore, gameMode = 'lives
     difficulty:     Math.floor(score / CORRECT_TO_LEVEL) + 1,
     fracCount:      cfg.count,
     gameMinsLeft:   `${mm}:${ss}`,
+    questionKey, timePerQ, timeLeft,
     handleSelect,
     selectByIndex: (idx) => {
       if (frozenRef.current) return

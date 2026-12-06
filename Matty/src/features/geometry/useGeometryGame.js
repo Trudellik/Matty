@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { LEVELS, generateQuestion } from './geometryEngine'
 import { useGameLogger } from '../../hooks/useGameLogger'
+import { useQuestionTimer } from '../../hooks/useQuestionTimer'
 
 const ENDURANCE_SECS = 3 * 60
 
@@ -15,6 +16,7 @@ export function useGeometryGame({ saveScore, getExistingScore, gameMode = 'lives
   const [feedback,     setFeedback]     = useState(null)
   const [isNewBest,    setIsNewBest]    = useState(false)
   const [crackingIdx,  setCrackingIdx]  = useState(null)
+  const [questionKey, setQuestionKey] = useState(0)
   const [gameSecsLeft, setGameSecsLeft] = useState(ENDURANCE_SECS)
 
   const livesRef    = useRef(3)
@@ -31,6 +33,7 @@ export function useGeometryGame({ saveScore, getExistingScore, gameMode = 'lives
   const nextQuestion = useCallback(() => {
     if (!levelRef.current) return
     const q = generateQuestion(levelRef.current)
+    setQuestionKey(k => k + 1)
     setQuestion(q)
     setFeedback(null)
     log('question', { label: q.label, answer: q.answer })
@@ -77,6 +80,19 @@ export function useGeometryGame({ saveScore, getExistingScore, gameMode = 'lives
     }
   }, [feedback, question, nextQuestion, loseLife, log])
 
+  // Per-question timer (lives mode only) — running out costs a life
+  const timePerQ = LEVELS[level]?.timePerQ ?? 20
+  const timeLeft = useQuestionTimer({
+    active:   gameMode === 'lives' && gameState === 'playing' && !!question && !feedback,
+    duration: timePerQ,
+    resetKey: questionKey,
+    onTimeout: () => {
+      setFeedback({ type: 'timeout' })
+      log('timeout', { correct: question?.answer })
+      setTimeout(() => loseLife(), 900)
+    },
+  })
+
   // Keyboard 1-4
   useEffect(() => {
     if (gameState !== 'playing' || feedback) return
@@ -120,6 +136,7 @@ export function useGeometryGame({ saveScore, getExistingScore, gameMode = 'lives
     setGameState('playing')
     log('start', { level: lvl, maxLives: cfg.MAX_LIVES, gameMode })
     const q = generateQuestion(lvl)
+    setQuestionKey(k => k + 1)
     setQuestion(q)
     setFeedback(null)
   }, [log, gameMode])
@@ -133,6 +150,7 @@ export function useGeometryGame({ saveScore, getExistingScore, gameMode = 'lives
   return {
     level, gameState, lives, maxLives, score, question,
     feedback, isNewBest, crackingIdx, gameMinsLeft: `${mm}:${ss}`,
+    questionKey, timePerQ, timeLeft,
     handleSelect, startGame, playAgain, selectLevel,
   }
 }

@@ -1,3 +1,4 @@
+import { CARD_LEVEL_PAIRS } from '../../utils/cardGrid'
 export const ANIMALS = [
   { id: 'bee',       en: 'Bee',        da: 'Bi' },
   { id: 'bird',      en: 'Bird',       da: 'Fugl' },
@@ -44,9 +45,9 @@ export const ANIMALS = [
 ]
 
 export const LEVELS = {
-  easy:   { pairs: 6,  labelKey: 'an_level_easy',   descKey: 'an_level_easy_desc' },
-  medium: { pairs: 8,  labelKey: 'an_level_medium', descKey: 'an_level_medium_desc' },
-  hard:   { pairs: 10, labelKey: 'an_level_hard',   descKey: 'an_level_hard_desc' },
+  easy:   { pairs: CARD_LEVEL_PAIRS.easy,   labelKey: 'an_level_easy',   descKey: 'an_level_easy_desc' },
+  medium: { pairs: CARD_LEVEL_PAIRS.medium, labelKey: 'an_level_medium', descKey: 'an_level_medium_desc' },
+  hard:   { pairs: CARD_LEVEL_PAIRS.hard,   labelKey: 'an_level_hard',   descKey: 'an_level_hard_desc' },
 }
 
 export const BG_ANIMALS = ['bee', 'cat', 'dog', 'duck', 'frog', 'horse', 'lion', 'monkey', 'pig', 'bird']
@@ -63,14 +64,6 @@ const jpgUrls = Object.fromEntries(
 
 export function getAnimalGifUrl(id) { return gifUrls[id] ?? '' }
 export function getAnimalJpgUrl(id) { return jpgUrls[id] ?? '' }
-
-/** Returns { cols, rows } for a given cell count, preferring wider layouts */
-export function gridDims(count) {
-  for (let cols = Math.ceil(Math.sqrt(count)); cols <= count; cols++) {
-    if (count % cols === 0) return { cols, rows: count / cols }
-  }
-  return { cols: count, rows: 1 }
-}
 
 function shuffle(arr) {
   const a = [...arr]
