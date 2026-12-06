@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { buildPairingGrid, TIMED_DURATION_S, TIMED_START_SIZE } from './pairingEngine'
+import { buildPairingGrid, toRoundScore, isBetterRoundScore, TIMED_DURATION_S, TIMED_START_SIZE } from './pairingEngine'
 
 /**
  * mode:      'single' | 'timed'
@@ -13,6 +13,7 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
   const [selected,  setSelected]  = useState(null)     // id of first picked cell
   const [wrongPair, setWrongPair] = useState(null)     // [id, id] flash
   const [score,     setScore]     = useState(0)        // rounds cleared (timed)
+  const [finalScore, setFinalScore] = useState(null)   // { rounds, pairs } at time-out (timed)
   const [timeLeft,  setTimeLeft]  = useState(TIMED_DURATION_S)
   const [elapsed,   setElapsed]   = useState(0)
   const [completed, setCompleted] = useState(false)    // single mode done
@@ -22,6 +23,7 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
 
   const gridSizeRef   = useRef(startSize)
   const scoreRef      = useRef(0)
+  const roundPairsRef = useRef(0)    // pairs found in the round in progress (timed)
   const frozenRef     = useRef(false)
   const selectedRef   = useRef(null)
   const gridRef       = useRef([])
@@ -41,10 +43,10 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
         setTimeLeft(t => {
           if (t <= 1) {
             clearInterval(id)
-            const s = scoreRef.current
-            const existing = getExistingScore?.()
-            const newBest = existing === undefined || s > existing
-            if (newBest) saveScore?.(s)
+            const s = { rounds: scoreRef.current, pairs: roundPairsRef.current }
+            setFinalScore(s)
+            const newBest = isBetterRoundScore(s, toRoundScore(getExistingScore?.()))
+            if (newBest) saveScore?.(s.rounds, s.pairs)
             setIsNewBest(newBest)
             setGameState('gameover')
             return 0
@@ -66,6 +68,7 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
     gridSizeRef.current = size
     frozenRef.current   = false
     selectedRef.current = null
+    roundPairsRef.current = 0
     setGridSize(size)
     setGrid(newGrid)
     setSelected(null)
@@ -103,11 +106,13 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
       )
       gridRef.current = newGrid
       setGrid(newGrid)
+      roundPairsRef.current += 1
 
       const allDone = newGrid.every(c => c.matched || c.value === null)
       if (allDone) {
         if (modeRef.current === 'timed') {
           scoreRef.current += 1
+          roundPairsRef.current = 0
           setScore(scoreRef.current)
           setTimeout(() => loadRound(gridSizeRef.current + 1), 600)
         } else {
@@ -143,12 +148,14 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
     gridRef.current      = freshGrid
     gridSizeRef.current  = size
     scoreRef.current     = 0
+    roundPairsRef.current = 0
     completedRef.current = false
     frozenRef.current    = false
     selectedRef.current  = null
     setGrid(freshGrid)
     setGridSize(size)
     setScore(0)
+    setFinalScore(null)
     setCompleted(false)
     setIsNewBest(false)
     setSelected(null)
@@ -167,6 +174,7 @@ export function usePairingGame({ mode = 'single', pairType = 'color', startSize 
     selected,
     wrongPair,
     score,
+    finalScore,
     timeLeft,
     elapsed,
     finalElapsed,

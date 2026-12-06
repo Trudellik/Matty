@@ -1,11 +1,22 @@
 import { createContext, useContext, useState, useCallback } from 'react'
 
-const STORAGE_KEY = 'matty_users'
-const ACTIVE_KEY  = 'matty_active_user'
+const STORAGE_KEY        = 'matty_users'
+const ACTIVE_KEY         = 'matty_active_user'
+const SCORES_VERSION_KEY = 'matty_scores_version'
+// Bump to wipe every user's saved scores once (users are kept), e.g. after a
+// change that makes old scores incomparable. v2: new card grid sizes + rounds+pairs scores.
+const SCORES_VERSION     = '2'
 
 function loadUsers() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []
+    const users = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []
+    if (localStorage.getItem(SCORES_VERSION_KEY) !== SCORES_VERSION) {
+      const reset = users.map(u => ({ ...u, scores: {} }))
+      saveUsers(reset)
+      localStorage.setItem(SCORES_VERSION_KEY, SCORES_VERSION)
+      return reset
+    }
+    return users
   } catch {
     return []
   }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../../store/LocaleContext'
 import { useHighScores } from '../../hooks/useHighScores'
 import { usePairingGame } from './usePairingGame'
+import { formatRoundScore } from './pairingEngine'
 import { formatTime } from '../../utils/utils'
 import GameOver from '../../components/GameOver'
 import GameOptionsPage from '../../components/GameOptionsPage'
@@ -12,7 +13,7 @@ import './PairingChallenge.css'
 export default function PairingChallenge() {
   const navigate                        = useNavigate()
   const { t, homePath }                 = useLocale()
-  const { scores, saveScore, saveBestTime, globalScore, globalTimes, globalScoreHolder, globalTimeHolder } = useHighScores()
+  const { scores, saveRoundScore, saveBestTime, globalRoundScore, globalTimes, globalTimeHolder } = useHighScores()
 
   const [pairType, setPairType] = useState('color')   // 'color' | 'number' | 'alphabet'
   const [duration, setDuration] = useState('single')  // 'single' | 'timed'
@@ -23,7 +24,7 @@ export default function PairingChallenge() {
     mode: duration,
     pairType,
     startSize: 4,
-    saveScore:        (s)    => saveScore(scoreKey, s),
+    saveScore:        (rounds, pairs) => saveRoundScore(scoreKey, rounds, pairs),
     saveBestTime:     (time) => saveBestTime('pairing_single', pairType, time),
     getExistingScore: ()     => duration === 'single'
       ? scores['pairing_single']?.[pairType]
@@ -32,7 +33,7 @@ export default function PairingChallenge() {
 
   const {
     gameState, gridSize, grid, selected, wrongPair,
-    score, timeLeft, elapsed, finalElapsed, completed, isNewBest,
+    score, finalScore, timeLeft, elapsed, finalElapsed, completed, isNewBest,
     start, playAgain, selectCell,
   } = game
 
@@ -47,11 +48,10 @@ export default function PairingChallenge() {
         return (myF || glF) ? { my: myF, global: glF, globalHolder: globalTimeHolder('pairing_single', key) } : undefined
       }
       const scoreKey = `pairing_timed_${key}`
-      const my = scores[scoreKey]
-      const gl = globalScore(scoreKey)
-      const myF = my !== undefined ? String(my) : undefined
-      const glF = gl !== undefined ? String(gl) : undefined
-      return (myF || glF) ? { my: myF, global: glF, globalHolder: globalScoreHolder(scoreKey) } : undefined
+      const myF = formatRoundScore(scores[scoreKey])
+      const gl  = globalRoundScore(scoreKey)
+      const glF = formatRoundScore(gl.best)
+      return (myF || glF) ? { my: myF, global: glF, globalHolder: gl.holder } : undefined
     }
     const PAIR_OPTIONS = [
       { key: 'color',    label: t('pair_type_color'),    desc: t('pair_type_color_desc'),    color: '#a855f7', badge: pairBadge('color') },
@@ -116,7 +116,7 @@ export default function PairingChallenge() {
     return (
       <GameOver
         title={t('pair_gameover')}
-        result={score}
+        result={formatRoundScore(finalScore)}
         resultLabel={t('pair_score_label')}
         isNewBest={isNewBest}
         newBestLabel={t('pair_new_best_score')}

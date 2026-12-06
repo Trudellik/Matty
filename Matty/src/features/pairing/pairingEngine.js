@@ -97,3 +97,26 @@ export function buildPairingGrid(n, type) {
 
 export const TIMED_DURATION_S = 180  // 3 minutes
 export const TIMED_START_SIZE = 2
+
+// ── Timed score ───────────────────────────────────────────────────────────────
+// A timed score is { rounds, pairs }: completed rounds + pairs found in the round
+// still in progress when time ran out. Older saves stored just the round count.
+
+/** Normalises a saved timed score; a legacy plain number means N rounds, 0 pairs. */
+export function toRoundScore(value) {
+  if (typeof value === 'number') return { rounds: value, pairs: 0 }
+  if (value && typeof value === 'object') return { rounds: value.rounds ?? 0, pairs: value.pairs ?? 0 }
+  return undefined
+}
+
+/** True if score a beats score b: more rounds wins, then more pairs. */
+export function isBetterRoundScore(a, b) {
+  if (!b) return true
+  return a.rounds !== b.rounds ? a.rounds > b.rounds : a.pairs > b.pairs
+}
+
+/** "3+7" — always shows both parts, including "+0". */
+export function formatRoundScore(value) {
+  const s = toRoundScore(value)
+  return s ? `${s.rounds}+${s.pairs}` : undefined
+}

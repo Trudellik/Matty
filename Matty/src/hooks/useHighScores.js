@@ -1,4 +1,5 @@
 import { useUser } from '../store/UserContext'
+import { toRoundScore, isBetterRoundScore } from '../features/pairing/pairingEngine'
 
 export function useHighScores() {
   const { activeUser, updateScores, users } = useUser()
@@ -18,6 +19,28 @@ export function useHighScores() {
     const cur = levelScores[level]
     if (cur === undefined || seconds < cur) {
       updateScores({ ...scores, [challengeId]: { ...levelScores, [level]: seconds } })
+    }
+  }
+
+  // Rounds + pairs score ({ rounds, pairs }); saved if it beats the current best
+  function saveRoundScore(challengeId, rounds, pairs) {
+    const next = { rounds, pairs }
+    if (isBetterRoundScore(next, toRoundScore(scores[challengeId]))) {
+      updateScores({ ...scores, [challengeId]: next })
+    }
+  }
+
+  // Best rounds + pairs score across all users, plus the holder's initial
+  // (null when the active user holds it or nobody has played)
+  function globalRoundScore(challengeId) {
+    let best, holder = null
+    for (const u of users) {
+      const v = toRoundScore(u.scores?.[challengeId])
+      if (v && isBetterRoundScore(v, best)) { best = v; holder = u.name }
+    }
+    return {
+      best,
+      holder: holder === null || holder === activeUser?.name ? null : holder[0].toUpperCase(),
     }
   }
 
@@ -69,5 +92,5 @@ export function useHighScores() {
     return Object.keys(merged).length ? merged : undefined
   }
 
-  return { scores, saveScore, saveBestTime, globalScore, globalTimes, globalScoreHolder, globalTimeHolder }
+  return { scores, saveScore, saveBestTime, saveRoundScore, globalScore, globalRoundScore, globalTimes, globalScoreHolder, globalTimeHolder }
 }
