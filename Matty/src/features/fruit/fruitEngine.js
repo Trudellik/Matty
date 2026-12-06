@@ -1,3 +1,4 @@
+import { CARD_LEVEL_PAIRS } from '../../utils/cardGrid'
 export const FRUITS = [
   { id: 'almond',      en: 'Almond',      da: 'Mandel' },
   { id: 'apple',       en: 'Apple',       da: 'Æble' },
@@ -25,9 +26,9 @@ export const FRUITS = [
 ]
 
 export const LEVELS = {
-  easy:   { cols: 3, rows: 4, pairs: 6,  labelKey: 'ft_level_easy',   descKey: 'ft_level_easy_desc' },
-  medium: { cols: 4, rows: 4, pairs: 8,  labelKey: 'ft_level_medium', descKey: 'ft_level_medium_desc' },
-  hard:   { cols: 4, rows: 5, pairs: 10, labelKey: 'ft_level_hard',   descKey: 'ft_level_hard_desc' },
+  easy:   { pairs: CARD_LEVEL_PAIRS.easy,   labelKey: 'ft_level_easy',   descKey: 'ft_level_easy_desc' },
+  medium: { pairs: CARD_LEVEL_PAIRS.medium, labelKey: 'ft_level_medium', descKey: 'ft_level_medium_desc' },
+  hard:   { pairs: CARD_LEVEL_PAIRS.hard,   labelKey: 'ft_level_hard',   descKey: 'ft_level_hard_desc' },
 }
 
 export const BG_FRUITS = ['apple', 'banana', 'orange', 'strawberry', 'grape', 'pineapple', 'carrot', 'tomato', 'pear', 'lemon']

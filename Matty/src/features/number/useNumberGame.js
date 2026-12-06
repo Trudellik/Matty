@@ -92,7 +92,7 @@ export function useNumberGame({ saveBestTime, getExistingScore }) {
     setElapsed(0)
     setCompleted(false)
     setIsNewBest(false)
-    const newGrid = buildNumberGrid(cfg.pairs)
+    const newGrid = buildNumberGrid(cfg.pairs, cfg.maxNumber)
     gridRef.current = newGrid
     setGrid(newGrid)
   }

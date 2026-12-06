@@ -1,3 +1,4 @@
+import { cardGridDims, useIsLandscape } from '../../utils/cardGrid'
 import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../../store/LocaleContext'
 import { useHighScores } from '../../hooks/useHighScores'
@@ -29,6 +30,7 @@ export default function FruitChallenge() {
   const navigate                 = useNavigate()
   const { t, homePath }          = useLocale()
   const { scores, saveBestTime, globalTimes, globalTimeHolder } = useHighScores()
+  const isLandscape = useIsLandscape()
 
   const game = useFruitGame({
     saveBestTime:     (lvl, time) => saveBestTime('fruit', lvl, time),
@@ -71,7 +73,7 @@ export default function FruitChallenge() {
   }
 
   // ── Game screen ───────────────────────────────────────────────────
-  const cfg = LEVELS[level]
+  const dims = cardGridDims(grid.length, isLandscape)
 
   return (
     <ChallengePage
@@ -101,7 +103,7 @@ export default function FruitChallenge() {
 
       <div
         className="ft-grid"
-        style={{ '--ft-cols': cfg.cols, '--ft-rows': cfg.rows }}
+        style={{ '--ft-cols': dims.cols, '--ft-rows': dims.rows }}
       >
         {grid.map(cell => {
           const isSelected = selected === cell.id

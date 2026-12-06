@@ -91,9 +91,9 @@ const MEDIUM_GEN = [genGeometric, genSquares, genFibLike, genGrowingStep]
 const HARD_GEN   = [genAlternating, genCubes, genPow2, genTriangular]
 
 export const LEVELS = {
-  easy:   { labelKey: 'seq_level_easy',   descKey: 'seq_level_easy_desc',   generators: EASY_GEN,   MAX_LIVES: 3 },
-  medium: { labelKey: 'seq_level_medium', descKey: 'seq_level_medium_desc', generators: MEDIUM_GEN, MAX_LIVES: 3 },
-  hard:   { labelKey: 'seq_level_hard',   descKey: 'seq_level_hard_desc',   generators: HARD_GEN,   MAX_LIVES: 3 },
+  easy:   { labelKey: 'seq_level_easy',   descKey: 'seq_level_easy_desc',   generators: EASY_GEN,   timePerQ: 15, MAX_LIVES: 3 },
+  medium: { labelKey: 'seq_level_medium', descKey: 'seq_level_medium_desc', generators: MEDIUM_GEN, timePerQ: 20, MAX_LIVES: 3 },
+  hard:   { labelKey: 'seq_level_hard',   descKey: 'seq_level_hard_desc',   generators: HARD_GEN,   timePerQ: 25, MAX_LIVES: 3 },
 }
 
 export function generateQuestion(level) {

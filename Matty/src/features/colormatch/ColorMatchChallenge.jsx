@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cardGridDims, useIsLandscape } from '../../utils/cardGrid'
 import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../../store/LocaleContext'
 import { useHighScores } from '../../hooks/useHighScores'
@@ -61,6 +62,7 @@ export default function ColorMatchChallenge() {
   const navigate                 = useNavigate()
   const { t, homePath }          = useLocale()
   const { scores, saveBestTime, globalTimes, globalTimeHolder } = useHighScores()
+  const isLandscape = useIsLandscape()
 
   const [pendingTypes, setPendingTypes] = useState(['gif', 'color'])
 
@@ -69,7 +71,7 @@ export default function ColorMatchChallenge() {
     getExistingScore: (lvl)       => scores['colormatch']?.[lvl],
   })
 
-  const { level, grid, selected, wrongGroup, elapsed, completed, isNewBest, dims, selectLevel, playAgain, stopGame, selectCell } = game
+  const { level, grid, selected, wrongGroup, elapsed, completed, isNewBest, selectLevel, playAgain, stopGame, selectCell } = game
 
   // ── Level select ──────────────────────────────────────────────────
   if (!level) {
@@ -108,6 +110,7 @@ export default function ColorMatchChallenge() {
   }
 
   // ── Game screen ───────────────────────────────────────────────────
+  const dims = cardGridDims(grid.length, isLandscape)
   return (
     <ChallengePage
       onQuit={() => { stopGame(); selectLevel(null) }}

@@ -1,3 +1,4 @@
+import { cardGridDims, useIsLandscape } from '../../utils/cardGrid'
 import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../../store/LocaleContext'
 import { useHighScores } from '../../hooks/useHighScores'
@@ -23,6 +24,7 @@ export default function NumberChallenge() {
   const navigate                 = useNavigate()
   const { t, homePath }          = useLocale()
   const { scores, saveBestTime, globalTimes, globalTimeHolder } = useHighScores()
+  const isLandscape              = useIsLandscape()
 
   const game = useNumberGame({
     saveBestTime:     (lvl, time) => saveBestTime('number', lvl, time),
@@ -65,7 +67,7 @@ export default function NumberChallenge() {
   }
 
   // ── Game screen ───────────────────────────────────────────────────
-  const cfg = LEVELS[level]
+  const { cols, rows } = cardGridDims(grid.length, isLandscape)
 
   return (
     <ChallengePage
@@ -95,7 +97,7 @@ export default function NumberChallenge() {
 
       <div
         className="nb-grid"
-        style={{ '--nb-cols': cfg.cols, '--nb-rows': cfg.rows }}
+        style={{ '--nb-cols': cols, '--nb-rows': rows }}
       >
         {grid.map(cell => {
           const isSelected = selected === cell.id

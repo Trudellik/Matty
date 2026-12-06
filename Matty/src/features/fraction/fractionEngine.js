@@ -1,6 +1,7 @@
 // Pure domain logic — no React, no side effects
 
-export const GAME_CONFIG = { MAX_LIVES: 3, CORRECT_TO_LEVEL: 10 }
+// TIME_PER_PICK: seconds per pick; a question with n fractions needs n−1 picks
+export const GAME_CONFIG = { MAX_LIVES: 3, CORRECT_TO_LEVEL: 10, TIME_PER_PICK: 6 }
 
 // Difficulty ramps: more fractions and bigger numbers over time
 export const DIFFICULTY = [

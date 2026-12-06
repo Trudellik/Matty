@@ -17,6 +17,7 @@ const MAX_LIVES_DEFAULT = 3
  *   timerKey      any       – changing this resets the timer animation
  *   timerDuration number    – seconds; shows drain bar when provided
  *   timerDanger   boolean   – turns bar red
+ *   timerPaused   boolean   – freezes the drain bar (e.g. during feedback)
  */
 export default function GameHeader({
   onQuit,
@@ -30,6 +31,7 @@ export default function GameHeader({
   timerKey,
   timerDuration,
   timerDanger = false,
+  timerPaused = false,
 }) {
   return (
     <div className="gh-root">
@@ -73,7 +75,7 @@ export default function GameHeader({
           <div
             key={timerKey}
             className={`gh-timer-fill${timerDanger ? ' gh-timer-danger' : ''}`}
-            style={{ animationDuration: `${timerDuration}s` }}
+            style={{ animationDuration: `${timerDuration}s`, animationPlayState: timerPaused ? 'paused' : 'running' }}
           />
         </div>
       )}

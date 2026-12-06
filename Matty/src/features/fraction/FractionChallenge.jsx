@@ -28,7 +28,7 @@ export default function FractionChallenge() {
 
   const {
     gameState, lives, score, fractions, remaining, focusedId, feedback, isNewBest, crackingIdx,
-    maxLives, gameMinsLeft,
+    maxLives, gameMinsLeft, questionKey, timePerQ, timeLeft,
     handleSelect,
     start, playAgain,
   } = game
@@ -79,6 +79,10 @@ export default function FractionChallenge() {
       crackingIdx={crackingIdx}
       score={score}
       difficulty={gameMode === 'endurance' ? `⏱ ${gameMinsLeft}` : undefined}
+      timerKey={gameMode === 'lives' ? questionKey : undefined}
+      timerDuration={gameMode === 'lives' ? timePerQ : undefined}
+      timerDanger={gameMode === 'lives' && timeLeft <= 3}
+      timerPaused={!!feedback}
     >
 
       <p className="frac-instruction">{t('frac_instruction')}</p>

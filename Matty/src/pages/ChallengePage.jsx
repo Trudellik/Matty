@@ -21,6 +21,7 @@ import './ChallengePage.css'
  *   timerKey      any       – reset key for the drain bar animation
  *   timerDuration number    – seconds; shows drain bar when provided
  *   timerDanger   boolean   – turns drain bar red
+ *   timerPaused   boolean   – freezes the drain bar
  *
  * Other props:
  *   children                – game content rendered below the header
@@ -39,6 +40,7 @@ export default function ChallengePage({
   timerKey,
   timerDuration,
   timerDanger,
+  timerPaused,
   // Layout
   children,
   className = '',
@@ -70,6 +72,7 @@ export default function ChallengePage({
         timerKey={timerKey}
         timerDuration={timerDuration}
         timerDanger={timerDanger}
+        timerPaused={timerPaused}
       />
       <div className="cp-content">
         {children}

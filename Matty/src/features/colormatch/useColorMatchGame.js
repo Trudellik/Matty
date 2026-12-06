@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { buildColorMatchGrid, gridDims, LEVELS } from './colorMatchEngine'
+import { buildColorMatchGrid, LEVELS } from './colorMatchEngine'
 
 export function useColorMatchGame({ saveBestTime, getExistingScore }) {
   const [level,         setLevel]         = useState(null)
@@ -10,7 +10,6 @@ export function useColorMatchGame({ saveBestTime, getExistingScore }) {
   const [elapsed,       setElapsed]       = useState(0)
   const [completed,     setCompleted]     = useState(false)
   const [isNewBest,     setIsNewBest]     = useState(false)
-  const [dims,          setDims]          = useState({ cols: 3, rows: 4 })
 
   const elapsedRef      = useRef(0)
   const frozenRef       = useRef(false)
@@ -104,7 +103,6 @@ export function useColorMatchGame({ saveBestTime, getExistingScore }) {
 
     const cfg     = LEVELS[lvl]
     const newGrid = buildColorMatchGrid(cfg.pairs, resolvedTypes)
-    const d       = gridDims(newGrid.length)
 
     gridRef.current = newGrid
     elapsedRef.current = 0
@@ -112,7 +110,6 @@ export function useColorMatchGame({ saveBestTime, getExistingScore }) {
     setSelectedTypes(resolvedTypes)
     setLevel(lvl)
     setGrid(newGrid)
-    setDims(d)
     setSelected([])
     setWrongGroup(null)
     setElapsed(0)
@@ -136,7 +133,7 @@ export function useColorMatchGame({ saveBestTime, getExistingScore }) {
   function stopGame()  { frozenRef.current = false; selectedRef.current = []; setLevel(null) }
 
   return {
-    level, selectedTypes, grid, selected, wrongGroup, elapsed, completed, isNewBest, dims,
+    level, selectedTypes, grid, selected, wrongGroup, elapsed, completed, isNewBest,
     selectLevel, playAgain, stopGame, selectCell,
   }
 }

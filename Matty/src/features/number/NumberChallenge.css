@@ -8,6 +8,9 @@
 .nb-game .cp-content {
   position: relative;
   z-index: 1;
+  /* Size container so the grid can fit the real space left under the header */
+  container-type: size;
+  min-height: 0;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -43,17 +46,12 @@
 /* ── Card grid ── */
 .nb-grid {
   display: grid;
-  grid-template-columns: repeat(var(--nb-cols), 1fr);
-  grid-template-rows:    repeat(var(--nb-rows), 1fr);
+  grid-template-columns: repeat(var(--nb-cols), minmax(0, 1fr));
+  grid-template-rows:    repeat(var(--nb-rows), minmax(0, 1fr));
   gap: clamp(5px, 1.2vmin, 12px);
-  width: min(
-    calc(100vw - 32px),
-    calc((100svh - 140px) * var(--nb-cols) / var(--nb-rows))
-  );
-  height: min(
-    calc(100svh - 140px),
-    calc((100vw - 32px) * var(--nb-rows) / var(--nb-cols))
-  );
+  /* Fit inside .cp-content (cqw/cqh = its content box) while keeping cards square */
+  width:  min(100cqw, 100cqh * var(--nb-cols) / var(--nb-rows));
+  height: min(100cqh, 100cqw * var(--nb-rows) / var(--nb-cols));
   flex-shrink: 0;
 }
 
@@ -68,6 +66,8 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  min-width: 0;
+  min-height: 0;
   transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s, filter 0.15s;
   overflow: hidden;
 }

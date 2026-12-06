@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cardGridDims, useIsLandscape } from '../../utils/cardGrid'
 import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../../store/LocaleContext'
 import { useHighScores } from '../../hooks/useHighScores'
@@ -63,6 +64,7 @@ export default function AnimalChallenge() {
   const navigate                 = useNavigate()
   const { t, homePath, locale }  = useLocale()
   const { scores, saveBestTime, globalTimes, globalTimeHolder } = useHighScores()
+  const isLandscape = useIsLandscape()
 
   const [pendingTypes, setPendingTypes] = useState(['gif', 'photo'])
 
@@ -71,7 +73,7 @@ export default function AnimalChallenge() {
     getExistingScore: (lvl)       => scores['animal']?.[lvl],
   })
 
-  const { level, grid, selected, wrongGroup, elapsed, completed, isNewBest, dims, selectLevel, playAgain, stopGame, selectCell } = game
+  const { level, grid, selected, wrongGroup, elapsed, completed, isNewBest, selectLevel, playAgain, stopGame, selectCell } = game
 
   // ── Level select ──────────────────────────────────────────────────
   if (!level) {
@@ -110,6 +112,7 @@ export default function AnimalChallenge() {
   }
 
   // ── Game screen ───────────────────────────────────────────────────
+  const dims = cardGridDims(grid.length, isLandscape)
   return (
     <ChallengePage
       onQuit={() => { stopGame(); selectLevel(null) }}
